@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Twiggy Genie — order by talking</title>
+  <meta name="description" content="Twiggy's safe AI food-ordering agent, powered by the same MCP tools external assistants use." />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Twiggy Genie home">
+      <span class="brand-mark">T</span>
+      <span><strong>Twiggy</strong><small>GENIE</small></span>
+    </a>
+    <nav class="top-actions">
+      <span id="connectionBadge" class="badge">Checking API…</span>
+      <button id="voiceOutputBtn" class="ghost-btn" type="button" aria-pressed="false">Voice replies: off</button>
+      <button id="logoutBtn" class="ghost-btn hidden" type="button">Log out</button>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <section class="hero panel">
+      <p class="eyebrow">Safe AI ordering · MCP powered</p>
+      <h1>Say what you want.<br />Genie checks every rule.</h1>
+      <p class="hero-copy">Diet, allergens, budget, ETA and closed restaurants are enforced in server code — not left to the AI’s memory.</p>
+      <div id="authCard" class="auth-card">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-auth-tab="demo" type="button">Quick demo</button>
+          <button class="tab" data-auth-tab="signup" type="button">Sign up</button>
+          <button class="tab" data-auth-tab="login" type="button">Log in</button>
+        </div>
+
+        <form id="demoForm" class="auth-form">
+          <label>City
+            <select name="city">
+              <option>Bengaluru</option><option>Mumbai</option><option>Delhi</option>
+              <option>Hyderabad</option><option>Chennai</option><option>Pune</option>
+            </select>
+          </label>
+          <label>Diet
+            <select name="diet">
+              <option value="veg">Vegetarian</option><option value="jain">Jain</option>
+              <option value="eggetarian">Eggetarian</option><option value="nonveg">Non-veg</option>
+            </select>
+          </label>
+          <label>Allergens (comma separated)
+            <input name="allergens" value="peanut" placeholder="peanut, dairy" />
+          </label>
+          <label>Default budget (₹)
+            <input name="budget" type="number" min="0" value="500" />
+          </label>
+          <button class="primary-btn" type="submit">Start ordering</button>
+        </form>
+
+        <form id="signupForm" class="auth-form hidden">
+          <label>Name <input name="name" required autocomplete="name" /></label>
+          <label>Email <input name="email" type="email" required autocomplete="email" /></label>
+          <label>Password <input name="password" type="password" minlength="8" required autocomplete="new-password" /></label>
+          <label>Address <input name="address" required autocomplete="street-address" /></label>
+          <label>City
+            <select name="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select>
+          </label>
+          <label>Diet
+            <select name="diet"><option value="veg">Vegetarian</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option><option value="nonveg">Non-veg</option></select>
+          </label>
+          <label>Allergens <input name="allergens" placeholder="peanut, dairy" /></label>
+          <label>Default budget (₹) <input name="budget" type="number" min="0" value="500" /></label>
+          <button class="primary-btn" type="submit">Create account</button>
+        </form>
+
+        <form id="loginForm" class="auth-form hidden">
+          <label>Email <input name="email" type="email" required autocomplete="email" /></label>
+          <label>Password <input name="password" type="password" required autocomplete="current-password" /></label>
+          <button class="primary-btn" type="submit">Log in</button>
+        </form>
+        <p id="authMessage" class="form-message" role="status"></p>
+      </div>
+
+      <div id="profileCard" class="profile-card hidden">
+        <div class="section-heading"><h2>Your safety profile</h2><span id="profileSummary" class="badge"></span></div>
+        <form id="profileForm" class="profile-form">
+          <label>Address <input name="address" /></label>
+          <label>City
+            <select name="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select>
+          </label>
+          <label>Diet
+            <select name="diet"><option value="veg">Vegetarian</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option><option value="nonveg">Non-veg</option></select>
+          </label>
+          <label>Allergens <input name="allergens" placeholder="peanut, dairy" /></label>
+          <label>Budget (₹) <input name="budget" type="number" min="0" /></label>
+          <button class="secondary-btn" type="submit">Save profile</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="chat panel" aria-label="Genie chat">
+      <div class="section-heading">
+        <div><p class="eyebrow">Genie chat</p><h2>Order in your words</h2></div>
+        <span id="agentMode" class="badge">Same MCP tools</span>
+      </div>
+      <div class="quick-prompts">
+        <button type="button" data-prompt="Order something spicy under ₹300 that arrives in 30 minutes, no peanuts, I'm vegetarian">Spicy under ₹300</button>
+        <button type="button" data-prompt="Kuch teekha khana chahiye, bina moongphali, ₹350 ke andar">Hinglish</button>
+        <button type="button" data-prompt="My usual please">My usual</button>
+        <button type="button" data-prompt="Something nice">Something nice</button>
+      </div>
+      <div id="messages" class="messages" aria-live="polite">
+        <article class="message assistant"><div class="avatar">G</div><div><strong>Genie</strong><p id="welcomeText">Start the demo or log in, then tell me what you feel like eating.</p></div></article>
+      </div>
+      <div id="toolTrace" class="tool-trace" aria-label="Tool call trace"></div>
+      <form id="chatForm" class="chat-form">
+        <button id="voiceBtn" class="icon-btn" type="button" aria-label="Voice input">🎙</button>
+        <input id="chatInput" autocomplete="off" placeholder="Try: paneer biryani under ₹350, less spicy…" />
+        <button class="primary-btn" type="submit">Send</button>
+      </form>
+    </section>
+
+    <aside class="side-column">
+      <section class="panel cart-panel">
+        <div class="section-heading"><h2>Live cart</h2><button id="clearCartBtn" class="text-btn" type="button">Clear</button></div>
+        <div id="cartView" class="empty-state">Your cart is empty.</div>
+        <div class="cart-actions">
+          <button id="previewBtn" class="secondary-btn" type="button">Preview order</button>
+          <button id="confirmBtn" class="primary-btn" type="button">Yes, place order</button>
+        </div>
+      </section>
+
+      <section class="panel orders-panel">
+        <div class="section-heading"><h2>Orders</h2><button id="refreshOrdersBtn" class="text-btn" type="button">Refresh</button></div>
+        <div id="ordersView" class="empty-state">No orders yet.</div>
+      </section>
+    </aside>
+
+    <section class="panel explorer">
+      <div class="section-heading">
+        <div><p class="eyebrow">Catalogue</p><h2>Explore safe options</h2></div>
+        <span class="badge">120 restaurants · 3,000 dishes</span>
+      </div>
+      <form id="searchForm" class="search-form">
+        <input name="query" placeholder="Search dish or restaurant" />
+        <select name="cuisine">
+          <option value="">All cuisines</option><option>South Indian</option><option>North Indian</option>
+          <option>Chinese</option><option>Street Food</option><option>Healthy</option><option>Seafood</option>
+          <option>Biryani</option><option>Desserts</option>
+        </select>
+        <input name="max_price" type="number" min="1" placeholder="Max dish ₹" />
+        <label class="check-label"><input name="open_only" type="checkbox" checked /> Open only</label>
+        <button class="secondary-btn" type="submit">Search</button>
+      </form>
+      <div id="restaurantGrid" class="restaurant-grid"></div>
+      <div id="menuView" class="menu-view hidden"></div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Twiggy Genie · Commerce API + MCP server + web agent</span>
+    <span>External assistants connect at <code>/mcp</code> with a per-user bearer token.</span>
+  </footer>
+  <script src="/app.js" defer></script>
+</body>
+</html>
